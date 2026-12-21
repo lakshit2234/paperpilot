@@ -29,7 +29,7 @@ export const updatePaper = async (req, res) => {
   const paper = await Paper.findByIdAndUpdate(
     req.params.id,
     { title, abstract, authors, keywords, stage },
-    { new: true, runValidators: true }
+    { returnDocument: "after", runValidators: true }
   );
   if (!paper) return res.status(404).json({ message: "Paper not found" });
   res.json(paper);
