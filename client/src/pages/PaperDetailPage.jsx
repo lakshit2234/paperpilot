@@ -23,11 +23,23 @@ export default function PaperDetailPage() {
     }
   };
 
-  useEffect(() => {
-    load();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    useEffect(() => {
+    let cancelled = false;
+    api
+      .getPaper(id)
+      .then((p) => {
+        if (!cancelled) {
+          setPaper(p);
+          setError("");
+        }
+      })
+      .catch((e) => {
+        if (!cancelled) setError(e.message);
+      });
+    return () => {
+      cancelled = true;
+    };
   }, [id]);
-
   const run = async (fn) => {
     try {
       await fn();

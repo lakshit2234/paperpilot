@@ -9,35 +9,44 @@ const toList = (s) => s.split(",").map((x) => x.trim()).filter(Boolean);
 export default function PapersPage() {
   const [papers, setPapers] = useState([]);
   const [q, setQ] = useState("");
+  const [appliedQ, setAppliedQ] = useState("");
   const [stage, setStage] = useState("");
+  const [reload, setReload] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [form, setForm] = useState({ title: "", abstract: "", authors: "", keywords: "" });
 
-  const load = async () => {
-    setLoading(true);
-    setError("");
-    try {
-      const params = new URLSearchParams();
-      if (q.trim()) params.set("q", q.trim());
-      if (stage) params.set("stage", stage);
-      const qs = params.toString();
-      setPapers(await api.getPapers(qs ? `?${qs}` : ""));
-    } catch (e) {
-      setError(e.message);
-    } finally {
-      setLoading(false);
-    }
-  };
-
   useEffect(() => {
-    load();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [stage]);
+    let cancelled = false;
+    const params = new URLSearchParams();
+    if (appliedQ.trim()) params.set("q", appliedQ.trim());
+    if (stage) params.set("stage", stage);
+    const qs = params.toString();
+
+    api
+      .getPapers(qs ? `?${qs}` : "")
+      .then((data) => {
+        if (!cancelled) {
+          setPapers(data);
+          setError("");
+        }
+      })
+      .catch((e) => {
+        if (!cancelled) setError(e.message);
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [appliedQ, stage, reload]);
 
   const onSearch = (e) => {
     e.preventDefault();
-    load();
+    setAppliedQ(q);
+    setReload((r) => r + 1);
   };
 
   const onCreate = async (e) => {
@@ -51,9 +60,9 @@ export default function PapersPage() {
         keywords: toList(form.keywords),
       });
       setForm({ title: "", abstract: "", authors: "", keywords: "" });
-      load();
-    } catch (e) {
-      setError(e.message);
+      setReload((r) => r + 1);
+    } catch (err) {
+      setError(err.message);
     }
   };
 
