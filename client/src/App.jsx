@@ -1,8 +1,9 @@
 import { Routes, Route, NavLink } from "react-router-dom";
 import PapersPage from "./pages/PapersPage.jsx";
 import PaperDetailPage from "./pages/PaperDetailPage.jsx";
+import DashboardPage from "./pages/DashboardPage.jsx";
 
-const Placeholder = ({ name }) => <h2>{name} page</h2>;
+const NotFound = () => <h2>404 Not found</h2>;
 
 export default function App() {
   return (
@@ -16,10 +17,10 @@ export default function App() {
       </header>
       <main className="container">
         <Routes>
-          <Route path="/" element={<Placeholder name="Dashboard" />} />
+          <Route path="/" element={<DashboardPage />} />
           <Route path="/papers" element={<PapersPage />} />
           <Route path="/papers/:id" element={<PaperDetailPage />} />
-          <Route path="*" element={<Placeholder name="404 Not found" />} />
+          <Route path="*" element={<NotFound />} />
         </Routes>
       </main>
     </div>

@@ -12,6 +12,7 @@ const request = async (url, options = {}) => {
 
 export const api = {
   getPapers: (query = "") => request(`/api/papers${query}`),
+  getStats: () => request("/api/papers/stats"),
   getPaper: (id) => request(`/api/papers/${id}`),
   createPaper: (body) =>
     request("/api/papers", { method: "POST", body: JSON.stringify(body) }),
