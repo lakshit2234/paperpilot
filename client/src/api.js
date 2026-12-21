@@ -3,9 +3,14 @@ const request = async (url, options = {}) => {
     headers: { "Content-Type": "application/json" },
     ...options,
   });
-  const data = await res.json().catch(() => ({}));
+  const isJson = (res.headers.get("content-type") || "").includes("application/json");
+  const data = isJson ? await res.json() : null;
+
   if (!res.ok) {
-    throw new Error(data.message || `Request failed (${res.status})`);
+    throw new Error(data?.message || `Request failed (${res.status})`);
+  }
+  if (data === null) {
+    throw new Error("Unexpected non-JSON response from server");
   }
   return data;
 };
